@@ -46,6 +46,8 @@ def _count(label, channels):
     ("CNN-D512P+Fovea+CLTT-Ref", 3, 666_272),
     ("ViT-P8-666K+Fovea+CLTT-Ref", 3, 659_704),
     ("ViT-P8-666K-Mixer", 3, 656_099),    # learned 161x161 token mix per block replaces q/k; embed 156 matches the ViT (S3 method)
+    # owner 2026-12-10: the same mixer at the ViT's own width (embed 148), no parameter match
+    ("ViT-P8-666K-MixerNM", 3, 605_155),
 ])
 def test_baseline_encoder_counts_at_128x80(label, channels, want):
     assert _count(label, channels) == want
@@ -93,3 +95,14 @@ def test_baseline_wave2_label_specs():
     mix = m["ViT-P8-666K-Mixer"]
     assert mix == {**m["ViT-P8-666K"], "cfg": {**m["ViT-P8-666K"]["cfg"], "attn_mode": "mixer", "embed_dim": 156}}
     assert abs(_count("ViT-P8-666K-Mixer", 3) - _count("ViT-P8-666K", 3)) / _count("ViT-P8-666K", 3) < 0.02 and "attn_mode" not in m["ViT-P8-666K"]["cfg"]
+
+
+def test_mixer_no_param_match_label_spec():
+    """owner 2026-12-10 (BL2 'ViT-Mixer, no param match'): ViT-P8-666K with attn_mode mixer and NOTHING else changed."""
+    m = ct.MODELS
+    nm = m["ViT-P8-666K-MixerNM"]
+    assert nm == {**m["ViT-P8-666K"], "cfg": {**m["ViT-P8-666K"]["cfg"], "attn_mode": "mixer"}}
+    assert nm["cfg"]["embed_dim"] == m["ViT-P8-666K"]["cfg"]["embed_dim"] == 148
+    assert {k: v for k, v in nm["cfg"].items() if k != "attn_mode"} == m["ViT-P8-666K"]["cfg"]
+    assert "pre" not in nm and "aux" not in nm
+    assert _count("ViT-P8-666K-MixerNM", 3) < _count("ViT-P8-666K-Mixer", 3) < _count("ViT-P8-666K", 3)

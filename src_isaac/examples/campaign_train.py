@@ -1569,6 +1569,10 @@ assert {k: v for k, v in MODELS["ViViT-P8-T2+CLTT-Ref-DVS6"].items() if k not in
 MODELS["CNN-D512P+Fovea+CLTT-Ref"] = {**MODELS["CNN-D512P+Fovea"], "aux": "cltt_ref", "aux_weight": 1.0}
 MODELS["ViT-P8-666K+Fovea+CLTT-Ref"] = {**MODELS["ViT-P8-666K+Fovea"], "aux": "cltt_ref", "aux_weight": 1.0}
 MODELS["ViT-P8-666K-Mixer"] = {**MODELS["ViT-P8-666K"], "cfg": {**MODELS["ViT-P8-666K"]["cfg"], "attn_mode": "mixer", "embed_dim": 156}}   # S3 ViT-Mixer method: embed widened to match the ViT (656,099 vs 659,704, -0.55%)
+# owner 2026-12-10 (first-hand, BL2 "ViT-Mixer, no param match"): the token-mixer ablation WITHOUT the width match. The ViT-P8
+# twin verbatim (embed 148) with attention replaced by the learned token mix; it has fewer parameters than the ViT (605,155 vs
+# 659,704 at 128x80) because the q/k/v/out projections are gone and nothing widens to replace them.
+MODELS["ViT-P8-666K-MixerNM"] = {**MODELS["ViT-P8-666K"], "cfg": {**MODELS["ViT-P8-666K"]["cfg"], "attn_mode": "mixer"}}
 # owner 2026-11-09, BL2 binding pilot (presenter relay): the original fovea (fovea_mask, radius 3 / sigma 1) feeding colour DVS
 # on the ViT-P8 twin, without and with attached CLTT-Ref. `pre` is innermost first (body.py), so the events are computed on
 # the FOVEATED frame: grey surround, so outside the disk R+/G+/B+ (and R-/G-/B-) fire together on luminance change only.
